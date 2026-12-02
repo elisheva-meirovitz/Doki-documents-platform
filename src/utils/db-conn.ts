@@ -14,6 +14,9 @@ export class DbConnection {
     }
 
     getDb() {
+        if (!this.connection) {
+            throw new Error("DB not connected");
+        }
         return this.connection?.db(config.get<string>("db.name"))
     }
 
