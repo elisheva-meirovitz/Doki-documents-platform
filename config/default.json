@@ -1,4 +1,11 @@
 {
+    "db": {
+        "name": "documents-platform",
+        "collections": {
+            "documents": "documents",
+            "history": "history"
+        }
+    },
     "log": {
         "level": "info",
         "filename": "logs/app.log"
