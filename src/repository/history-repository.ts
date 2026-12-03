@@ -1,23 +1,22 @@
-import { logger } from "../utils/logger";
 import  {DbConnection}  from "../utils/db-conn.ts"
 import {Operation} from "../types/operation-interface"
 import { Collection, Filter } from "mongodb";
 import config from "config";
 import { HistoryFilters } from "../types/history-filters-interface";
 
-export class HistoryRepository{
+export class HistoryRepository {
 
     private collection: Collection<Operation>;
 
-    constructor(dbConnection: DbConnection){
+    constructor(dbConnection: DbConnection) {
         this.collection = dbConnection.
             getDb()
             .collection<Operation>(
-            config.get<string>("db.collections.history")
+                config.get<string>("db.collections.history")
             );
     }
 
-    addRec(operation : Operation){
+    addRec(operation: Operation) {
         logger.info("History record added", {
             documentId: operation.documentId,
             operationType: operation.operationType,
@@ -38,7 +37,7 @@ export class HistoryRepository{
         return records;
     }
 
-    private buildFilter(filters: HistoryFilters) : Filter<Operation> {
+    private buildFilter(filters: HistoryFilters): Filter<Operation> {
         const filter: Filter<Operation> = {};
 
         if (filters.pathPrefix) {
@@ -81,23 +80,23 @@ export class HistoryRepository{
     }
 
 
-        async divideByPages( filters: HistoryFilters, page: number = 1, limit: number = 6) {
-            const filter = this.buildFilter(filters);
+    async divideByPages(filters: HistoryFilters, page: number = 1, limit: number = 6) {
+        const filter = this.buildFilter(filters);
 
-            const records = await this.collection.find(filter)
-                .sort({ timestamp: -1 })
-                .skip((page - 1) * limit)
-                .limit(limit)
-                .toArray();
+        const records = await this.collection.find(filter)
+            .sort({ timestamp: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .toArray();
 
-            logger.info("History records retrieved by page", {
-                page,
-                limit,
-                recordsCount: records.length
-            });
+        logger.info("History records retrieved by page", {
+            page,
+            limit,
+            recordsCount: records.length
+        });
 
-            return records;
-        }
+        return records;
+    }
 
     async deleteHistory() {
         const result = await this.collection.deleteMany({});
