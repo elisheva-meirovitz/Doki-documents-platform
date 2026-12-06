@@ -1,6 +1,8 @@
 import { Document } from "../types/document-interface";
 import { DocumentDetails } from "../types/document-details-interface";
 import { DocumentRepository } from "../repository/documents-repository";
+import { DocumentFilters } from "../types/document-filters-interface";
+import { DocumentUpdate } from "../types/document-update-interface";
 
 export class DocumentsService {
 
@@ -12,54 +14,77 @@ export class DocumentsService {
         this.documentRepository = documentRepository
     }
 
-    public async createDocument(
+     async createDocument(
         path: string,
         title: string,
         content: string,
         userId: string) {
 
+        const now = new Date();
+
         const doc: Document = {
-            id : crypto.randomUUID(),
-            author : userId,
-            path : path,
-            title : title,
-            content : content,
-            createdAt : new Date(),
-            lastUpdatedAt : new Date().toISOString(),
-            lastUpdatedBy : userId
+            id: crypto.randomUUID(),
+            author: userId,
+            path: path,
+            title: title,
+            content: content,
+            createdAt: now,
+            lastUpdatedAt: now.toISOString(),
+            lastUpdatedBy: userId
         }
-        
+
         await this.documentRepository.createDoc(doc);
 
-        const details: DocumentDetails = {
+        return this.toDetails(doc);
+    }
+
+    // get all documents filterd and sorted
+    async getAllDocuments(filter?: DocumentFilters, sortBy?: string) {
+
+        const docs: Document[] = await this.documentRepository.getAllFilteredAndSorted(filter, sortBy)
+
+        return docs.map(doc => this.toDetails(doc));
+    }
+
+    // get sepicific document by id
+    getDocumentById(id: string) {
+        return this.documentRepository.getDocById(id);
+    }
+
+    // update ont document
+    async updateDocument(id: string, updates: DocumentUpdate, userId: string) {
+        const updated = await this.documentRepository.updateDoc(id, {
+            ...updates,
+            lastUpdatedAt: new Date().toISOString(),
+            lastUpdatedBy: userId
+        });
+
+        if (!updated) {
+            return null;
+        }
+
+        return this.toDetails(updated);
+    }
+
+    // delete a document
+    async deleteDocument(id: string) {
+        const deleted = await this.documentRepository.deleteDoc(id);
+
+        if (!deleted) {
+            return null;
+        }
+
+        return this.toDetails(deleted);
+    }
+
+    //convert Document type into DocumentDetails type
+    private toDetails(doc: Document): DocumentDetails {
+        return {
             id: doc.id,
             author: doc.author,
             path: doc.path,
             title: doc.title
-        };
-
-        return details;
-    }
-
-    // getAllDocuments	לקבל מסמכים ולהחזיר רק DocumentDetails
-    getAllDocuments(){
-
-    }
-
-    // getDocumentById	לשלוף מסמך לפי מזהה
-
-    getDocumentById(){
-
-    }
-
-    // updateDocument	להוסיף lastUpdatedAt ו־lastUpdatedBy ולבצע עדכון
-    updateDocument(){
-        
-    }
-
-    // deleteDocument	למחוק מסמך ולהחזיר את פרטיו
-    deleteDocument(){
-
+        }
     }
 
 }

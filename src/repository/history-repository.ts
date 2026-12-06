@@ -1,9 +1,10 @@
 import { DbConnection } from "../utils/db-conn.ts"
-import { Operation } from "../types/operation-interface"
+import { Operation } from "../types/operation-interface.ts"
 import { Collection, Filter } from "mongodb";
 import config from "config";
-import { HistoryFilters } from "../types/history-filters-interface";
-import { logger } from "../utils/logger";
+import { HistoryFilters } from "../types/history-filters-interface.ts";
+import { logger } from "../utils/logger.ts";
+import { escapeRegex } from "../utils/escape.ts";
 
 export class HistoryRepository {
 
@@ -17,13 +18,18 @@ export class HistoryRepository {
             );
     }
 
-    addRec(operation: Operation) {
+    async addRec(operation: Operation) {
+
+        const result = await this.collection.insertOne(operation);
+
         logger.info("History record added", {
             documentId: operation.documentId,
+            documentPath: operation.documentPath,
             operationType: operation.operationType,
             user: operation.user
         });
-        return this.collection.insertOne(operation);
+
+        return result;
     }
 
     async getAllRecs(): Promise<Operation[]> {
@@ -42,7 +48,7 @@ export class HistoryRepository {
         const filter: Filter<Operation> = {};
 
         if (filters.pathPrefix) {
-            filter.documentPath = { $regex: `^${filters.pathPrefix}` };
+            filter.documentPath = { $regex: `^${escapeRegex(filters.pathPrefix)}` };
         }
 
         if (filters.user) {
@@ -67,7 +73,7 @@ export class HistoryRepository {
     async filterBy(filters: HistoryFilters) {
         const filter = this.buildFilter(filters);
 
-        const records = await this.collection.find(filter)
+        const records = await this.collection.find(filter, { projection: { _id: 0 } })
             .sort({ timestamp: -1 })
             .toArray();
 
@@ -80,10 +86,14 @@ export class HistoryRepository {
     }
 
 
-    async divideByPages(filters: HistoryFilters, page: number = 1, limit: number = 6) {
+    async divideByPages(
+        filters: HistoryFilters,
+         page: number = config.get<number>("pages.defaultPage"),
+        limit: number = config.get<number>("pages.defaultLimit")
+    ) {
         const filter = this.buildFilter(filters);
 
-        const records = await this.collection.find(filter)
+        const records = await this.collection.find(filter, { projection: { _id: 0 } })
             .sort({ timestamp: -1 })
             .skip((page - 1) * limit)
             .limit(limit)

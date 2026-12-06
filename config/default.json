@@ -9,5 +9,9 @@
     "log": {
         "level": "info",
         "filename": "logs/app.log"
+    },
+    "pages":{
+        "defaultPage":1,
+        "defaultLimit":6
     }
 }

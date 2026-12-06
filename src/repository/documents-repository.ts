@@ -3,14 +3,22 @@ import { logger } from "../utils/logger";
 import { Collection, Filter, Sort  } from "mongodb";
 import config from "config";
 import { Document } from "../types/document-interface";
-import { DocumentUpdate } from "../types/document-update-interface";
 import { DocumentFilters } from "../types/document-filters-interface";
+import { escapeRegex } from "../utils/escape";
 
 export class DocumentRepository {
 
 
     private collection: Collection<Document>;
 
+    private readonly allowedSortFields = [
+        "title",
+        "path",
+        "author",
+        "createdAt",
+        "lastUpdatedAt",
+        "lastUpdatedBy"
+    ];
 
     constructor(dbConnection: DbConnection) {
         this.collection = dbConnection.
@@ -34,33 +42,23 @@ export class DocumentRepository {
         return result;
     }
 
-    private readonly allowedSortFields = [
-        "title",
-        "path",
-        "author",
-        "createdAt",
-        "lastUpdatedAt"
-    ];
 
     // get all docs filtered and sorted
     async getAllFilteredAndSorted(
-        pathPrefix?: string,
-        sortBy?: string,
-        author?: string
+        filters: DocumentFilters = {},
+        sortBy?: string
     ) {
-        const filters: DocumentFilters = { pathPrefix, author };
-
         const filter = this.buildFilter(filters);
         const sort = this.buildSort(sortBy);
 
         const records = await this.collection
-            .find(filter)
+            .find(filter, { projection: { _id: 0 } })
             .sort(sort)
             .toArray();
 
         logger.info("Documents retrieved", {
-            pathPrefix,
-            author,
+            pathPrefix: filters?.pathPrefix,
+            author: filters?.author,
             sortBy,
             recordsCount: records.length
         });
@@ -71,7 +69,7 @@ export class DocumentRepository {
 
     // get doc by id
     async getDocById(id: string) {
-        const doc  = await this.collection.findOne({ id });
+        const doc  = await this.collection.findOne({ id }, { projection: { _id: 0 } });
 
         if (!doc) {
             logger.warn("Document not found", {
@@ -83,40 +81,42 @@ export class DocumentRepository {
 
 
     // update doc
-    async updateDoc(id: string, updates: DocumentUpdate) {
-        const result = await this.collection.updateOne(
+    async updateDoc(id: string, updates: Partial<Document>) {
+        const updated = await this.collection.findOneAndUpdate(
             { id },
             { $set: updates },
+            { returnDocument: "after", projection: { _id: 0 } }
         );
 
-        if(result.matchedCount==0){
+        if (!updated) {
             logger.warn("Document not found", {
                 documentId: id
             });
             return null;
         }
-        
-        logger.info("Document update", {
+
+        logger.info("Document updated", {
             documentId: id,
-            matchedCount: result.matchedCount,
-            modifiedCount: result.modifiedCount
+            documentAuthor: updated.author,
+            documentPath: updated.path
         });
 
-        return this.getDocById(id);
+        return updated;
     }
-
 
     //delete doc
     async deleteDoc(id: string) {
-        const result = await this.collection.findOneAndDelete({ id });
+        const result = await this.collection.findOneAndDelete({ id }, { projection: { _id: 0 } });
 
         if(result){
             logger.info("Document deleted", {
                 documentId: id,
-                documentAuthor: result?.author,
-                documentPath: result?.path
+                documentAuthor: result.author,
+                documentPath: result.path
             });
-        } else  logger.warn("Document not found", {
+        }
+
+        else logger.warn("Document not found", {
                 documentId: id
             });
 
@@ -128,7 +128,7 @@ export class DocumentRepository {
         const query: Filter<Document> = {};
 
         if (filters.pathPrefix) {
-            query.path = { $regex: `^${filters.pathPrefix}` };
+            query.path = { $regex: `^${escapeRegex(filters.pathPrefix)}` };
         }
 
         if (filters.author) {
