@@ -1,5 +1,6 @@
 import { MongoClient } from "mongodb";
 import config from "config";
+import { logger } from "./logger";
 
 export class DbConnection {
 
@@ -9,19 +10,24 @@ export class DbConnection {
     async init() {
         this.dbUrl = config.get<string>("db.url");
 
-        this.connection = new MongoClient(this.dbUrl);
+        this.connection = new MongoClient(this.dbUrl, { ignoreUndefined: true });
         await this.connection.connect();
+
+        logger.info("Connected to MongoDB", {
+            dbName: config.get<string>("db.name")
+        });
     }
 
     getDb() {
         if (!this.connection) {
             throw new Error("DB not connected");
         }
-        return this.connection?.db(config.get<string>("db.name"))
+        return this.connection.db(config.get<string>("db.name"))
     }
 
-    terminate() {
-        this.connection?.close();
+    async terminate() {
+        await this.connection?.close();
         this.connection = null;
+        logger.info("MongoDB connection closed");
     }
 }
