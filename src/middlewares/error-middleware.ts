@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { logger } from "../utils/logger";
+import { log } from "node:console";
 
 export function errorMiddleware(err: any, req: Request, res: Response, next: NextFunction) {
     const statusCode = err.status ?? 500;
