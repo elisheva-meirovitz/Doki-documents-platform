@@ -1,5 +1,6 @@
 import { DbConnection } from "./utils/db-conn";
 import express from "express";
+import { errorMiddleware } from "./middlewares/error-middleware";
 
 export default class App {
     private dbConnection?: DbConnection;
@@ -16,6 +17,7 @@ export default class App {
             // 4. יצירת APIs
             // 5. חיבור Middlewares
             // 6. חיבור Routes
+            this.app.use(errorMiddleware);
             // 7. הפעלת השרת
 
         } catch (err) {
