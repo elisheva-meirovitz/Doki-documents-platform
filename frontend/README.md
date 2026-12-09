@@ -1,15 +1,22 @@
-# Doki frontend
+# Doki Frontend
 
-Standalone React and Vite frontend for the documents platform.
+React ו-Vite עבור ממשק פלטפורמת המסמכים.
 
-## Run locally
+## הרצה
 
-1. Start the backend from the repository root with `npm start`.
-2. In this directory, run `npm install` once, then `npm run dev`.
-3. Open the local URL printed by Vite.
+מהשורש של הפרויקט:
 
-Vite forwards `/api` requests to `http://localhost:3000`. The app sends the
-`X-User-Id` header on every API request; the active ID can be changed in the
-top bar and is saved in this browser.
+```powershell
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
 
-Run `npm run build` to create the production bundle in `dist/`.
+ה-frontend שולח בקשות `/api` ל-backend בכתובת `http://localhost:3000`.
+כל בקשה כוללת את הכותרת `X-User-Id`; מזהה המשתמש הנוכחי נשמר בדפדפן.
+
+## Build ו-Lint
+
+```powershell
+npm run build
+npm run lint
+```
