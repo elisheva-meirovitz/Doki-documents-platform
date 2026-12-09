@@ -1,4 +1,4 @@
-import App from "./app.ts";
+import App from "./app";
 
 const app = new App();
-await app.run();
+app.run();

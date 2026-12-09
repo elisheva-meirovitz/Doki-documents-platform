@@ -1,0 +1,324 @@
+{
+  "info": {
+    "_postman_id": "c18187fd-8711-4fdb-bb7b-87e95dad8fca",
+    "name": "Documents Platform - Exercise 9",
+    "description": "Manual requirement checks. Set baseUrl and userId first. Send Create document, copy its returned id into documentId, then send the requests that use documentId. Each request description lists the expected status and response. Clear history deletes every record from the configured database; use only with a disposable/test database.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "userId",
+      "value": "postman-test-user"
+    },
+    {
+      "key": "documentPath",
+      "value": "postman-check/document.txt"
+    },
+    {
+      "key": "documentPathPrefix",
+      "value": "postman-check"
+    },
+    {
+      "key": "documentId",
+      "value": "PASTE_CREATED_DOCUMENT_ID_HERE"
+    },
+    {
+      "key": "missingDocumentId",
+      "value": "postman-document-that-does-not-exist"
+    }
+  ],
+  "item": [
+    {
+      "name": "Documents",
+      "description": "Run in order. After Create document, copy the returned id into the documentId collection variable.",
+      "item": [
+        {
+          "name": "1. Create document",
+          "description": "Expected: 201 Created. The response contains id, author, path, title, and does not contain content.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"path\": \"{{documentPath}}\",\n  \"title\": \"Postman requirement check\",\n  \"content\": \"Document content used to verify create, update, PDF, and history requirements.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "2. List documents with filters and sorting",
+          "description": "Expected: 200 OK. Returns document details without content, filtered by pathPrefix and author, sorted by lastUpdatedAt descending.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/documents?pathPrefix={{documentPathPrefix}}&sortBy=-lastUpdatedAt&author={{userId}}"
+          }
+        },
+        {
+          "name": "3. Get document by ID",
+          "description": "Expected: 200 OK. Returns the full document, including content.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/documents/{{documentId}}"
+          }
+        },
+        {
+          "name": "4. Download document PDF",
+          "description": "Expected: 200 OK with an application/pdf response and a PDF attachment containing the title and content.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/documents/{{documentId}}/pdf"
+          }
+        },
+        {
+          "name": "5. Update document",
+          "description": "Expected: 200 OK. Returns updated document details without content. The body demonstrates a partial update.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated by Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/documents/{{documentId}}"
+          }
+        },
+        {
+          "name": "6. Delete document",
+          "description": "Expected: 200 OK. Returns the deleted document details without content. Send after the other document requests.",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/documents/{{documentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error handling",
+      "description": "Send these requests individually to see the error status and JSON error message returned by the server.",
+      "item": [
+        {
+          "name": "401. Missing X-User-Id header",
+          "description": "Expected: 401 Unauthorized and a JSON error explaining that X-User-Id is missing. This request intentionally has no user header.",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "400. Invalid create body",
+          "description": "Expected: 400 Bad Request and a JSON error explaining that title is required.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"path\": \"postman/invalid.txt\",\n  \"content\": \"Missing title on purpose\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "400. Empty update body",
+          "description": "Expected: 400 Bad Request and a JSON error explaining that at least one update field is required.",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/documents/{{missingDocumentId}}"
+          }
+        },
+        {
+          "name": "400. Malformed JSON",
+          "description": "Expected: 400 Bad Request and a JSON error message from the global error middleware. The request body is intentionally malformed.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"path\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "404. Document does not exist",
+          "description": "Expected: 404 Not Found and a JSON error explaining that the requested document was not found.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/documents/{{missingDocumentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "description": "Run after Documents. Use documentId to narrow history to the document created above.",
+      "item": [
+        {
+          "name": "1. List paginated history",
+          "description": "Expected: 200 OK. Returns at most 100 records for this path and user, sorted by timestamp descending. After the document requests, the list should include CREATE, UPDATE, and DELETE.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/history?page=1&limit=100&pathPrefix={{documentPathPrefix}}&user={{userId}}"
+          }
+        },
+        {
+          "name": "2. Filter history by supported fields",
+          "description": "Expected: 200 OK. Filters by pathPrefix, user, documentId, documentAuthor, and operationType; the result should contain the CREATE operation for documentId.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/history?page=1&limit=10&pathPrefix={{documentPathPrefix}}&user={{userId}}&documentId={{documentId}}&documentAuthor={{userId}}&operationType=CREATE"
+          }
+        },
+        {
+          "name": "3. Invalid query values are ignored",
+          "description": "Expected: 200 OK, not a validation error. Invalid page, limit, and operationType values should be ignored and default paging used.",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/history?page=not-a-number&limit=not-a-number&pathPrefix={{documentPathPrefix}}&user={{userId}}&operationType=NOT_A_TYPE"
+          }
+        },
+        {
+          "name": "4. Clear history (destructive; optional)",
+          "description": "Expected: 200 OK with a success message and deletedCount. This deletes every history record in the configured database. Send only against a disposable/test database, after all other history checks.",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/history"
+          }
+        }
+      ]
+    }
+  ]
+}
