@@ -10,8 +10,9 @@
         "level": "info",
         "filename": "logs/app.log"
     },
-    "pages":{
-        "defaultPage":1,
-        "defaultLimit":6
+    "pages": {
+        "defaultPage": 1,
+        "defaultLimit": 10,
+        "maxLimit": 100
     }
 }

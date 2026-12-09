@@ -14,7 +14,7 @@ export class DocumentsService {
         this.documentRepository = documentRepository
     }
 
-     async createDocument(
+    async createDocument(
         path: string,
         title: string,
         content: string,
@@ -47,20 +47,31 @@ export class DocumentsService {
     }
 
     // get sepicific document by id
-    getDocumentById(id: string) {
-        return this.documentRepository.getDocById(id);
+    async getDocumentById(id: string) {
+        const doc = await this.documentRepository.getDocById(id);
+
+        if (!doc)
+            throw this.notFound(id);
+
+        return doc;
     }
 
     // update ont document
     async updateDocument(id: string, updates: DocumentUpdate, userId: string) {
-        const updated = await this.documentRepository.updateDoc(id, {
-            ...updates,
-            lastUpdatedAt: new Date().toISOString(),
-            lastUpdatedBy: userId
-        });
+        const { path, title, content } = updates;
+
+        const updated = await this.documentRepository.updateDoc
+            (id,
+                {
+                    path,
+                    title,
+                    content,
+                    lastUpdatedAt: new Date().toISOString(),
+                    lastUpdatedBy: userId
+                });
 
         if (!updated) {
-            return null;
+            throw this.notFound(id);
         }
 
         return this.toDetails(updated);
@@ -71,7 +82,7 @@ export class DocumentsService {
         const deleted = await this.documentRepository.deleteDoc(id);
 
         if (!deleted) {
-            return null;
+            throw this.notFound(id);
         }
 
         return this.toDetails(deleted);
@@ -85,6 +96,10 @@ export class DocumentsService {
             path: doc.path,
             title: doc.title
         }
+    }
+
+    private notFound(id: string) {
+        return Object.assign(new Error(`Document ${id} not found`), { status: 404 });
     }
 
 }

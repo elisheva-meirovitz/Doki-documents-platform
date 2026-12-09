@@ -31,7 +31,7 @@ export class DocumentRepository {
     //create doc
     async createDoc(document: Document) {
 
-        const result = await this.collection.insertOne(document);
+        const result = await this.collection.insertOne({ ...document });
 
         logger.info("Document created", {
             documentId: document.id,
