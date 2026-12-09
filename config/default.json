@@ -9,5 +9,17 @@
     "log": {
         "level": "info",
         "filename": "logs/app.log"
+    },
+    "pages": {
+        "defaultPage": 1,
+        "defaultLimit": 10,
+        "maxLimit": 100
+    },
+    "pdf": {
+        "titleFontSize": 20,
+        "contentFontSize": 12
+    },
+    "server": {
+        "port": 3000
     }
 }
