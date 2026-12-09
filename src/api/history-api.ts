@@ -4,7 +4,6 @@ import { Operation, OperationType } from "../types/operation-interface";
 import config from "config";
 import { HistoryFilters } from "../types/history-filters-interface";
 
-
 export default class HistoryApi {
     router = Router();
     private historyService: HistoryService;
@@ -55,7 +54,6 @@ export default class HistoryApi {
     }
 }
 
-// Ignore invalid query parameters
 const getStringParam = (value: unknown): string | undefined =>
     typeof value === "string" && value.trim().length > 0
         ? value

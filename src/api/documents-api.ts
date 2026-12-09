@@ -6,7 +6,6 @@ import { validateCreateDocument, validateUpdateDocument } from "../middlewares/v
 import { OperationType } from "../types/operation-interface";
 import { DocumentFilters } from "../types/document-filters-interface";
 
-// Query parameters are not validated - an invalid value (missing, empty or repeated) is ignored
 const getStringParam = (value: unknown): string | undefined =>
     typeof value === "string" && value.trim().length > 0 ? value : undefined;
 
