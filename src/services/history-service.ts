@@ -1,6 +1,6 @@
-import { Operation } from "../types/operation-interface.ts";
-import { HistoryRepository } from "../repository/history-repository.ts";
-import { HistoryFilters } from "../types/history-filters-interface.ts";
+import { Operation } from "../types/operation-interface";
+import { HistoryRepository } from "../repository/history-repository";
+import { HistoryFilters } from "../types/history-filters-interface";
 
 export class HistoryService {
 

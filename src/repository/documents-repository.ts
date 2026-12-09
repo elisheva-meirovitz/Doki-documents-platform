@@ -14,6 +14,7 @@ export class DocumentRepository {
     private readonly allowedSortFields = [
         "title",
         "path",
+        "id",
         "author",
         "createdAt",
         "lastUpdatedAt",

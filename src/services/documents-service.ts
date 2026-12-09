@@ -3,6 +3,8 @@ import { DocumentDetails } from "../types/document-details-interface";
 import { DocumentRepository } from "../repository/documents-repository";
 import { DocumentFilters } from "../types/document-filters-interface";
 import { DocumentUpdate } from "../types/document-update-interface";
+import PDFDocument from "pdfkit";
+import config from "config";
 
 export class DocumentsService {
 
@@ -100,6 +102,18 @@ export class DocumentsService {
 
     private notFound(id: string) {
         return Object.assign(new Error(`Document ${id} not found`), { status: 404 });
+    }
+
+    async getDocumentPdf(id: string) {
+        const doc = await this.getDocumentById(id);
+
+        const pdf = new PDFDocument();
+        pdf.fontSize(config.get<number>("pdf.titleFontSize")).text(doc.title, { align: "center" });
+        pdf.moveDown();
+        pdf.fontSize(config.get<number>("pdf.contentFontSize")).text(doc.content);
+        pdf.end();
+
+        return { title: doc.title, stream: pdf };
     }
 
 }

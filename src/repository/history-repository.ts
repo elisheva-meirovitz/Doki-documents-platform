@@ -1,10 +1,10 @@
-import { DbConnection } from "../utils/db-conn.ts";
-import { Operation } from "../types/operation-interface.ts";
+import { DbConnection } from "../utils/db-conn";
+import { Operation } from "../types/operation-interface";
 import { Collection, Filter } from "mongodb";
 import config from "config";
-import { HistoryFilters } from "../types/history-filters-interface.ts";
-import { logger } from "../utils/logger.ts";
-import { escapeRegex } from "../utils/escape.ts";
+import { HistoryFilters } from "../types/history-filters-interface";
+import { logger } from "../utils/logger";
+import { escapeRegex } from "../utils/escape";
 
 export class HistoryRepository {
 

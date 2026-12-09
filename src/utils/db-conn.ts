@@ -5,12 +5,11 @@ import { logger } from "./logger";
 export class DbConnection {
 
     private connection: MongoClient | null = null;
-    private dbUrl!: string;
 
     async init() {
-        this.dbUrl = config.get<string>("db.url");
+        const dbUrl = config.get<string>("db.url");
 
-        this.connection = new MongoClient(this.dbUrl, { ignoreUndefined: true });
+        this.connection = new MongoClient(dbUrl, { ignoreUndefined: true });
         await this.connection.connect();
 
         logger.info("Connected to MongoDB", {
