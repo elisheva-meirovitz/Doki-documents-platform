@@ -1,7 +1,13 @@
+
+
+
 # Doki Documents Platform
 
 פלטפורמת מסמכים מלאה המבוססת על Node.js, TypeScript, Express, MongoDB ו-React.
 המערכת מאפשרת ליצור מסמכים, לעדכן ולמחוק אותם, לצפות בהיסטוריית פעולות ולהוריד מסמכים כקובצי PDF.
+
+https://github.com/user-attachments/assets/c26772d7-c50b-409c-b994-0aecbd5b04c3
+
 
 ## תכונות
 
