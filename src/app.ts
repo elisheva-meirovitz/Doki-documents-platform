@@ -36,9 +36,10 @@ export default class App {
             documentsApi.setRoutes();
             historyApi.setRoutes();
 
-            // Middlewares
-            this.app.use(userAuthMiddleware);
+            // Middleware
             this.app.use(express.json());
+
+            this.app.use("/api", userAuthMiddleware);
 
             // Routes
             this.app.use("/api/documents", documentsApi.router);
@@ -47,10 +48,11 @@ export default class App {
             // Error Middleware
             this.app.use(errorMiddleware);
 
-            const port = config.get<number>("server.port");
+            const PORT = config.get<number>("server.port");
+            const HOST = "localhost";
 
-            this.app.listen(port, () => {
-                logger.info("Server started", { port });
+            this.app.listen(PORT, HOST, () => {
+                console.log(`App listening on http://${HOST}:${PORT}/`);
             });
 
         } catch (error) {

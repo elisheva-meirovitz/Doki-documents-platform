@@ -68,7 +68,7 @@ npm run build
 npm start
 ```
 
-ה-API זמין בכתובת `http://localhost:3000/api`.
+ה-API זמין בכתובת `http://localhost:3000/api`. לפתיחת ממשק האתר בדפדפן, השתמשו בכתובת של Vite, בדרך כלל `http://localhost:5173`. ה-backend אינו מציג ממשק בכתובת השורש (`http://localhost:3000`).
 
 5. במושב טורמינל נפרד, הריצו את ממשק האתר:
 
